@@ -101,6 +101,11 @@ export const MediaPlane = ({
   height = 960,
   active = true,
   accent = COLORS.green,
+  objectFit = "cover",
+  mediaScale = 1,
+  mediaFilter = "saturate(.82) contrast(1.08) brightness(.86)",
+  overlay = true,
+  captionSafe = true,
   style,
   children,
 }: {
@@ -110,6 +115,11 @@ export const MediaPlane = ({
   readonly height?: number;
   readonly active?: boolean;
   readonly accent?: string;
+  readonly objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
+  readonly mediaScale?: number;
+  readonly mediaFilter?: string;
+  readonly overlay?: boolean;
+  readonly captionSafe?: boolean;
   readonly style?: CSSProperties;
   readonly children?: ReactNode;
 }) => (
@@ -121,7 +131,7 @@ export const MediaPlane = ({
       overflow: "hidden",
       borderRadius: 26,
       border: `1px solid ${COLORS.line}`,
-      boxShadow: "0 28px 100px rgba(0,0,0,.48)",
+      boxShadow: "0 32px 120px rgba(0,0,0,.58), inset 0 0 0 1px rgba(255,255,255,.035)",
       backgroundColor: COLORS.blackSoft,
       ...style,
     }}
@@ -132,14 +142,52 @@ export const MediaPlane = ({
         trimBefore={asset.trimBeforeInFrames}
         durationInFrames={asset.durationInFrames}
         playbackRate={asset.playbackRate ?? 1}
+        loop
         muted
-        style={{width: "100%", height: "100%", objectFit: "cover"}}
+        objectFit={objectFit}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectPosition: `${asset.focalPoint[0] * 100}% ${asset.focalPoint[1] * 100}%`,
+          transform: `scale(${mediaScale})`,
+          filter: mediaFilter,
+        }}
       />
     ) : asset.posterSrc ? (
-      <Img src={staticFile(asset.posterSrc)} style={{width: "100%", height: "100%", objectFit: "cover"}} />
+      <Img
+        src={staticFile(asset.posterSrc)}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit,
+          objectPosition: `${asset.focalPoint[0] * 100}% ${asset.focalPoint[1] * 100}%`,
+          transform: `scale(${mediaScale})`,
+          filter: mediaFilter,
+        }}
+      />
     ) : (
       <PlaceholderArtwork visual={visual} accent={accent} label={asset.placeholderLabel} />
     )}
+    {overlay ? (
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          background:
+            "linear-gradient(180deg, rgba(5,5,5,.08), transparent 42%, rgba(5,5,5,.46)), radial-gradient(circle at 50% 38%, transparent 38%, rgba(0,0,0,.28) 100%)",
+          mixBlendMode: "multiply",
+        }}
+      />
+    ) : null}
+    {captionSafe ? (
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          zIndex: 2,
+          background:
+            "linear-gradient(180deg, #070707 0%, #070707 25%, transparent 33%, transparent 64%, #070707 72%, #070707 100%)",
+        }}
+      />
+    ) : null}
     {children}
   </div>
 );

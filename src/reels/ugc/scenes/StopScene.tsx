@@ -1,92 +1,87 @@
-import {useCurrentFrame} from "remotion";
+import {AbsoluteFill, useCurrentFrame} from "remotion";
 import {MediaPlane} from "../../../components/MediaPlane";
-import {GridBackdrop, SceneChrome, TechnicalLabel, SpatialStage} from "../../../components/SpatialStage";
-import {Crosshair, DisplayText} from "../../../components/Typography";
+import {CinematicFinish, CutFlash, Eyebrow, ProgressRail, SignalField} from "../../../components/PremiumKit";
+import {DisplayText} from "../../../components/Typography";
 import {ease, smooth} from "../../../lib/motion";
-import {ugcAssets} from "../ugc-assets";
 import {COLORS} from "../../../styles/theme";
+import {displayFont} from "../../../styles/fonts";
+import {ugcAssets} from "../ugc-assets";
 
-const labels = ["FIRST FRAME", "EMOTION", "IMPACT", "INTERRUPT"] as const;
+const cuts = [
+  {asset: ugcAssets.stadium, label: "LIVE ENERGY", code: "01"},
+  {asset: ugcAssets.handbag, label: "PRODUCT DESIRE", code: "02"},
+  {asset: ugcAssets.nightLifestyle, label: "NATIVE PRESENCE", code: "03"},
+  {asset: ugcAssets.coastalLifestyle, label: "ASPIRATION", code: "04"},
+] as const;
 
 export const StopScene = () => {
   const frame = useCurrentFrame();
-  const segment = frame < 30 ? 0 : frame < 60 ? 1 : frame < 75 ? 2 : 3;
-  const local = segment === 0 ? frame : segment === 1 ? frame - 30 : segment === 2 ? frame - 60 : frame - 75;
-  const ballScale = segment === 2 ? ease(local, [0, 14], [0.18, 4.8]) : 0;
-  const wipe = segment === 3 ? ease(local, [16, 29], [-500, 2100]) : -500;
-  const assets = [ugcAssets.cryingHook, ugcAssets.stadiumRun, ugcAssets.ballImpact, ugcAssets.handWipe] as const;
-  const visuals = ["face", "action", "action", "action"] as const;
+  const segment = Math.min(3, Math.floor(frame / 30));
+  const local = frame - segment * 30;
+  const cut = cuts[segment];
+  const entry = ease(local, [0, 12], [0, 1]);
+  const finalWipe = ease(frame, [108, 119], [0, 1]);
 
   return (
-    <SpatialStage cameraX={ease(frame, [0, 104], [-280, 340])} cameraZ={ease(frame, [0, 104], [-80, 90])} yaw={ease(frame, [0, 104], [-5, 5])}>
-      <GridBackdrop opacity={0.2} />
+    <AbsoluteFill style={{background: COLORS.black, overflow: "hidden"}}>
+      <SignalField intensity={0.48} />
+      <MediaPlane
+        key={`bg-${segment}`}
+        asset={cut.asset}
+        visual="action"
+        width={1920}
+        height={1080}
+        mediaScale={1.45 + local * 0.0025}
+        mediaFilter="saturate(.62) contrast(1.16) brightness(.32) blur(13px)"
+        style={{left: 0, top: 0, border: 0, borderRadius: 0, opacity: entry, boxShadow: "none"}}
+      />
       <DisplayText
         color={COLORS.green}
-        style={{
-          left: -30,
-          top: 138,
-          fontSize: 520,
-          letterSpacing: -18,
-          zIndex: 2,
-          opacity: smooth(frame, [0, 9], [0, 1]),
-          transform: `translateZ(${ease(frame, [0, 104], [-140, 40])}px)`,
-        }}
+        style={{left: -36, top: 138, fontSize: 536, letterSpacing: -22, zIndex: 7, opacity: 0.88}}
       >
         STOP
       </DisplayText>
-
       <MediaPlane
-        asset={assets[segment]}
-        visual={visuals[segment]}
-        width={470}
-        height={840}
-        accent={segment === 2 ? COLORS.cyan : COLORS.green}
+        key={`hero-${segment}`}
+        asset={cut.asset}
+        visual="action"
+        width={620}
+        height={980}
+        mediaScale={1.08 + (1 - entry) * 0.16}
         style={{
-          left: 735 + Math.sin(segment * 1.8) * 180,
-          top: 128,
-          zIndex: 20,
-          rotate: `${segment === 0 ? -5 : segment === 1 ? 4 : segment === 2 ? -2 : 6}deg`,
-          scale: ease(local, [0, Math.max(1, segment === 2 ? 14 : 29)], [1.12, 1]),
-          transform: `translateZ(${120 + segment * 35}px)`,
+          left: ease(local, [0, 15], [1290 + (segment % 2) * 120, 1120]),
+          top: 50,
+          zIndex: 15,
+          rotate: `${ease(local, [0, 18], [segment % 2 ? 4 : -4, segment % 2 ? 1.5 : -1.5])}deg`,
+          borderRadius: 18,
+          opacity: entry,
         }}
-      />
+      >
+        <div style={{position: "absolute", left: 0, right: 0, top: 0, height: 142, background: "linear-gradient(#090909 5%, transparent)", zIndex: 3}} />
+      </MediaPlane>
+
+      <div style={{position: "absolute", left: 118, top: 736, zIndex: 22, opacity: smooth(local, [5, 13], [0, 1])}}>
+        <div style={{fontFamily: displayFont, fontSize: 22, fontWeight: 600, letterSpacing: 6, color: COLORS.green}}>{cut.code} / 04</div>
+        <div style={{fontFamily: displayFont, fontSize: 54, fontWeight: 700, letterSpacing: -1, color: COLORS.white, marginTop: 8}}>{cut.label}</div>
+      </div>
+      <Eyebrow style={{left: 102, top: 74}}>BUILT FOR THE FIRST FRAME</Eyebrow>
+      <ProgressRail frame={frame} duration={120} label="STOP THE SCROLL" />
+      {[30, 60, 90].map((at) => <CutFlash key={at} frame={frame} at={at - 1} duration={4} color={at === 60 ? COLORS.cyan : COLORS.white} />)}
 
       <div
         style={{
           position: "absolute",
-          width: 300,
-          height: 300,
-          left: 810,
-          top: 390,
-          borderRadius: "50%",
-          background: "radial-gradient(circle at 35% 32%, #eee, #777 45%, #111 72%)",
-          boxShadow: "0 0 0 12px rgba(198,255,0,.25)",
-          scale: ballScale,
-          zIndex: 42,
-          opacity: segment === 2 ? 1 : 0,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: wipe,
-          top: -160,
-          width: 620,
-          height: 1420,
+          left: ease(finalWipe, [0, 1], [1920, -260]),
+          top: -180,
+          width: 680,
+          height: 1480,
+          rotate: "12deg",
           background: COLORS.black,
-          rotate: "14deg",
-          zIndex: 45,
-          opacity: segment === 3 ? 1 : 0,
+          zIndex: 78,
+          boxShadow: "-70px 0 120px rgba(198,255,0,.15)",
         }}
       />
-
-      {labels.map((label, i) => (
-        <TechnicalLabel key={label} style={{left: 118 + i * 410, bottom: 84}} accent={i === segment}>
-          {String(i + 1).padStart(2, "0")} / {label}
-        </TechnicalLabel>
-      ))}
-      <Crosshair size={112} style={{right: 100, top: 92, opacity: 0.7}} />
-      <SceneChrome index="02" title="Stop" detail="Four collisions / 105 frames" />
-    </SpatialStage>
+      <CinematicFinish />
+    </AbsoluteFill>
   );
 };

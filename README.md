@@ -1,35 +1,39 @@
-# UGC Showreel — STOP / STAY / CLICK
+# BOTTOMTXT UGC Showreel
 
-A 24-second Remotion animatic that presents UGC as a three-part conversion system:
+A production-ready, 24-second Remotion showreel built around real UGC footage and the conversion arc **STOP / STAY / CLICK**.
 
-- **STOP** the scroll.
-- **STAY** for a human moment or micro-story.
-- **CLICK** when the product becomes the payoff.
+The piece uses the supplied BOTTOMTXT mark, seven creator-shot vertical clips, an edited music bed, bespoke stereo sound design, kinetic typography, controlled editorial crops, a tracked-style phone morph, a spatial media stack, and a textured Three.js tunnel. All on-screen campaign copy is English.
 
-The current version is intentionally asset-independent. It uses designed placeholders and can be reviewed, timed, and rendered before final UGC clips arrive.
-
-## Compositions
+## Deliverables
 
 | Composition | Format | Purpose |
 | --- | --- | --- |
-| `UGCReelMaster` | 1920×1080, 30 fps, 720 frames | 24-second master with review audio |
-| `UGCReelCard` | 1920×1080, 30 fps, 360 frames | 12-second muted website loop |
-| `UGCReelPoster` | 1920×1080 still | WebP poster |
+| `UGCReelMaster` | 1920×1080, 30 fps, 720 frames | 24-second website master with music and sound design |
+| `UGCReelCard` | 1920×1080, 30 fps, 360 frames | 12-second muted seamless website loop |
+| `UGCReelPoster` | 1920×1080 still | WebP poster frame |
 | `UGCScene-*` | 1920×1080 | Seven isolated scene previews |
 
-## Setup and preview
+Final outputs are written to:
+
+- `out/ugc-reel-master.mp4`
+- `out/ugc-reel-card.mp4`
+- `out/ugc-reel-poster.webp`
+- `out/ugc-reel-preview.mp4`
+- `out/stills/` for boundary and hero-frame review stills
+
+The `out/` directory is intentionally ignored by Git.
+
+## Setup
 
 ```bash
 npm install
-npm run audio:generate
+npm run sound:generate
 npm run typecheck
 npm run compositions
 npm run studio
 ```
 
-Remotion Studio starts without opening a system browser. Open the printed local URL and select a composition from the sidebar.
-
-## Rendering
+## Render
 
 ```bash
 npm run render:preview
@@ -39,43 +43,51 @@ npm run render:poster
 npm run verify:outputs
 ```
 
-Outputs are written to `out/` and intentionally ignored by Git because final video files can be large.
-The verifier checks duration, 1920×1080 dimensions, the master audio track, the muted card container, and the WebP poster.
+## Asset structure
 
-## Replacing placeholders
-
-1. Put video clips in `public/ugc/` and lightweight poster frames alongside them.
-2. Edit `src/reels/ugc/ugc-assets.ts` and add `src` and `posterSrc` to the appropriate asset entry.
-3. Set `trimBeforeInFrames`, `durationInFrames`, and `focalPoint` after checking the source in its isolated scene preview.
-4. Keep only the closest or active plane as video. `MediaPlane` automatically uses a poster for inactive depth layers.
-5. Re-render the boundary stills before changing scene timing.
-
-Example:
-
-```ts
-cryingHook: {
-  id: "crying-hook",
-  role: "opening-hook",
-  placeholderLabel: "EMOTIONAL CLOSE-UP",
-  src: "ugc/crying-hook.mp4",
-  posterSrc: "ugc/crying-hook.webp",
-  trimBeforeInFrames: 42,
-  durationInFrames: 60,
-  focalPoint: [0.52, 0.32],
-  transitionOut: "portal",
-}
+```text
+public/
+  audio/
+    showreel-music.mp3
+    sound-design.wav
+  brand/
+    bottomtxt-mark.png
+  ugc/
+    source/
+      cryg11.mp4
+      guid3.mp4
+      hermshop4.mp4
+      matuch3.mp4
+      montrun1.mp4
+      pasfut2.mp4
+      qwe44.mp4
+    posters/
+      *.jpg
 ```
 
-### Subject breakout
+The original MP4 files are excluded from Git to avoid turning the repository into a large-media archive. For a fresh checkout, copy the seven source clips into `public/ugc/source/` using the filenames above. The lightweight poster frames, music, logo, source code, and sound design remain reproducible in the repository.
 
-Remotion does not perform automatic segmentation. Export a short alpha WebP sequence to `public/masks/human-reveal/` and update `alphaSequencePattern`. The placeholder silhouette remains available until the sequence is supplied.
+## Replacing footage
 
-### Phone morph
+Clip metadata lives in `src/reels/ugc/ugc-assets.ts` as typed `UGCClipSpec` entries. For each replacement:
 
-Track the phone screen externally or by hand, then store the keyframes in `phoneTrack`. The current generic notification intentionally avoids copying a real banking interface.
+1. Add the new file under `public/ugc/source/` and export a lightweight poster to `public/ugc/posters/`.
+2. Update `src`, `posterSrc`, `trimBeforeInFrames`, `durationInFrames`, and `focalPoint`.
+3. Keep the creator video muted; music and designed SFX are mixed separately in `UGCReel.tsx`.
+4. Use the appropriate isolated `UGCScene-*` composition to approve the crop and transition.
+5. Re-render frames `0/719` and `0/359` to verify both loops before delivery.
 
-## Timing
+The `alphaSequencePattern` field is reserved for a future alpha-WebP subject breakout. `phoneTrack` stores hand-authored screen-plane keyframes; automatic segmentation and tracking are intentionally outside this project.
 
-The timeline is locked to 120 BPM: one beat equals 15 frames. Scene boundaries are `0`, `60`, `120`, `225`, `375`, `525`, `630`, and `720`. Motion is driven only by `useCurrentFrame()`, `interpolate()`, and deterministic easing.
+## Motion and look
 
-The generated `public/audio/review-beat.wav` is a review-only click and impact track, not final licensed music.
+- All motion is deterministic and frame-driven with `useCurrentFrame()`, `interpolate()`, and easing helpers.
+- The DOM/CSS perspective system handles frames 0–629.
+- The 630–719 outro uses `ThreeCanvas` with poster textures and no `useFrame()` animation.
+- The palette is fixed to near-black `#0A0A0A`, off-white `#F2F2F2`, acid green `#C6FF00`, and cold cyan `#00F0FF`.
+- `Barlow Condensed` drives campaign typography; `Instrument Serif` is reserved for the BOTTOMTXT wordmark.
+- Editorial top/bottom mattes deliberately suppress burned-in source captions while preserving the human center of each shot.
+
+## Audio
+
+The supplied music is edited into a 24-second arc with a crossfade into its natural tail. `scripts/generate-sound-design.mjs` creates the deterministic stereo whooshes, impacts, tap, digital cuts, and logo hit. The source UGC audio is muted.

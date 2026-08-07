@@ -1,81 +1,77 @@
 import {AbsoluteFill, useCurrentFrame} from "remotion";
 import {MediaPlane} from "../../../components/MediaPlane";
-import {GridBackdrop, SceneChrome, TechnicalLabel, SpatialStage} from "../../../components/SpatialStage";
+import {CinematicFinish, DataTicks, Eyebrow, SignalField} from "../../../components/PremiumKit";
 import {DisplayText} from "../../../components/Typography";
 import {ease, smooth} from "../../../lib/motion";
-import {ugcAssets} from "../ugc-assets";
 import {COLORS} from "../../../styles/theme";
+import {ugcAssets} from "../ugc-assets";
 
 export const PeopleSkipAdsScene = () => {
   const frame = useCurrentFrame();
-  const cameraZ = ease(frame, [0, 59], [-180, 380]);
-  const mediaWidth = ease(frame, [44, 59], [300, 1240]);
-  const mediaHeight = ease(frame, [44, 59], [870, 1080]);
-  const textFade = smooth(frame, [40, 58], [1, 0]);
+  const portal = ease(frame, [0, 74], [0, 1]);
+  const exit = smooth(frame, [55, 74], [1, 0]);
 
   return (
-    <SpatialStage cameraZ={cameraZ} cameraX={ease(frame, [0, 59], [-80, 40])} yaw={ease(frame, [0, 59], [-4, 0])}>
-      <GridBackdrop opacity={0.15} />
+    <AbsoluteFill style={{background: COLORS.black, overflow: "hidden"}}>
+      <SignalField intensity={0.62} />
       <MediaPlane
         asset={ugcAssets.cryingHook}
         visual="face"
-        width={300}
-        height={870}
+        width={ease(frame, [0, 52, 74], [280, 360, 900])}
+        height={1080}
+        mediaScale={ease(frame, [0, 74], [1.52, 1.34])}
         style={{
-          left: ease(frame, [0, 59], [1320, 540]),
-          top: ease(frame, [0, 59], [108, 0]),
-          width: mediaWidth,
-          height: mediaHeight,
-          borderRadius: ease(frame, [44, 59], [24, 0]),
-          transform: `translateZ(${ease(frame, [0, 59], [-120, 80])}px)`,
+          left: ease(frame, [0, 52, 74], [1320, 1220, 930]),
+          top: 0,
+          zIndex: 8,
+          borderRadius: ease(frame, [0, 60, 74], [0, 10, 0]),
+          border: 0,
+          boxShadow: `-80px 0 180px rgba(0,0,0,${0.52 - portal * 0.2})`,
+        }}
+      >
+        <div style={{position: "absolute", inset: "0 0 auto", height: 135, background: "linear-gradient(#080808 18%, transparent)", zIndex: 3}} />
+      </MediaPlane>
+
+      <div style={{position: "absolute", left: 92, top: 132, zIndex: 20, opacity: exit}}>
+        {[
+          {word: "PEOPLE", start: 0, x: 0},
+          {word: "SKIP", start: 5, x: 84},
+          {word: "ADS.", start: 10, x: 176},
+        ].map((line) => (
+          <div key={line.word} style={{height: 238, overflow: "hidden"}}>
+            <DisplayText
+              style={{
+                position: "relative",
+                left: line.x,
+                top: ease(frame, [line.start, line.start + 14], [245, 0]),
+                fontSize: 252,
+                letterSpacing: -10,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {line.word}
+            </DisplayText>
+          </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: ease(frame, [18, 58], [1050, 1300]),
+          top: 98,
+          width: 3,
+          height: 880,
+          background: COLORS.green,
+          boxShadow: `0 0 34px ${COLORS.green}`,
+          zIndex: 21,
+          opacity: smooth(frame, [8, 16, 54, 67], [0, 1, 1, 0]),
         }}
       />
-
-      <DisplayText
-        style={{
-          left: ease(frame, [0, 34], [74, 116]),
-          top: 178,
-          fontSize: 238,
-          opacity: textFade,
-          transform: `translateZ(${ease(frame, [0, 40], [260, 26])}px)`,
-        }}
-      >
-        PEOPLE
-      </DisplayText>
-      <DisplayText
-        style={{
-          left: ease(frame, [0, 34], [186, 116]),
-          top: 400,
-          fontSize: 250,
-          opacity: textFade,
-          transform: `translateZ(${ease(frame, [0, 40], [40, 26])}px)`,
-        }}
-      >
-        SKIP
-      </DisplayText>
-      <DisplayText
-        style={{
-          left: ease(frame, [0, 34], [305, 116]),
-          top: 624,
-          fontSize: 252,
-          opacity: textFade,
-          transform: `translateZ(${ease(frame, [0, 40], [-160, 26])}px)`,
-        }}
-      >
-        ADS.
-      </DisplayText>
-
-      <TechnicalLabel style={{left: 122, bottom: 80, opacity: textFade}} accent>
-        SCROLL INTERRUPT / FRAME 001
-      </TechnicalLabel>
-      <SceneChrome index="00" title="People skip ads." detail="Camera through type / Portal" />
-      <AbsoluteFill
-        style={{
-          border: `1px solid ${COLORS.line}`,
-          opacity: smooth(frame, [0, 10], [0, 1]) * textFade,
-          transform: "scale(.92)",
-        }}
-      />
-    </SpatialStage>
+      <Eyebrow style={{left: 94, top: 62, opacity: smooth(frame, [8, 18], [0, 1])}}>UGC SHOWREEL / 2026</Eyebrow>
+      <Eyebrow accent style={{left: 96, bottom: 65, opacity: exit}}>HUMANS BREAK THE PATTERN</Eyebrow>
+      <DataTicks />
+      <CinematicFinish />
+    </AbsoluteFill>
   );
 };

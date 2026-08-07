@@ -1,62 +1,61 @@
-import {useCurrentFrame} from "remotion";
-import {MediaPlane, SubjectBreakout} from "../../../components/MediaPlane";
-import {GridBackdrop, SceneChrome, TechnicalLabel, SpatialStage} from "../../../components/SpatialStage";
+import {AbsoluteFill, useCurrentFrame} from "remotion";
+import {MediaPlane} from "../../../components/MediaPlane";
+import {AttentionPulse, CinematicFinish, Eyebrow, Rule, SignalField} from "../../../components/PremiumKit";
 import {DisplayText} from "../../../components/Typography";
 import {ease, smooth} from "../../../lib/motion";
-import {ugcAssets} from "../ugc-assets";
 import {COLORS} from "../../../styles/theme";
+import {ugcAssets} from "../ugc-assets";
 
 export const DontSkipPeopleScene = () => {
   const frame = useCurrentFrame();
-  const breakout = ease(frame, [26, 48], [0, 1]);
-  const mediaScale = ease(frame, [0, 18], [1.5, 1]);
+  const reveal = ease(frame, [12, 38], [0, 1]);
+  const pulse = ease(frame, [23, 45], [0, 1]);
 
   return (
-    <SpatialStage cameraZ={ease(frame, [0, 59], [140, -40])} cameraX={ease(frame, [0, 59], [80, -60])} yaw={ease(frame, [0, 59], [0, -3])}>
-      <GridBackdrop opacity={0.12} />
+    <AbsoluteFill style={{background: COLORS.black, overflow: "hidden"}}>
+      <SignalField intensity={0.46} />
       <MediaPlane
         asset={ugcAssets.humanReveal}
         visual="face"
-        width={780}
+        width={960}
         height={1080}
-        style={{
-          left: 866,
-          top: 0,
-          scale: mediaScale,
-          borderRadius: ease(frame, [0, 18], [0, 28]),
-          transform: "translateZ(-80px)",
-        }}
-      />
-
-      <DisplayText
-        style={{
-          left: 100,
-          top: 220,
-          width: 980,
-          fontSize: 188,
-          zIndex: 15,
-          opacity: smooth(frame, [0, 8], [0, 1]),
-          transform: `translateZ(${ease(frame, [0, 30], [120, 30])}px)`,
-        }}
+        mediaScale={1.4}
+        style={{left: 900, top: 0, border: 0, borderRadius: 0, zIndex: 8, opacity: smooth(frame, [0, 7], [0.65, 1])}}
       >
-        THEY DON’T<br />SKIP
+        <div style={{position: "absolute", inset: 0, background: "linear-gradient(90deg, #080808 0%, rgba(8,8,8,.68) 18%, transparent 58%), linear-gradient(#080808 0%, transparent 18%)"}} />
+      </MediaPlane>
+
+      <DisplayText style={{left: 92, top: 212, width: 1040, fontSize: 194, zIndex: 18, opacity: smooth(frame, [0, 10], [0, 1])}}>
+        THEY DON'T<br />SKIP
       </DisplayText>
       <DisplayText
         color={COLORS.green}
-        style={{
-          left: 98,
-          top: 598,
-          fontSize: 192,
-          zIndex: 4,
-          opacity: ease(frame, [26, 42], [0, 1]),
-          transform: "translateZ(-20px)",
-        }}
+        style={{left: 90, top: 598, fontSize: 204, zIndex: 28, clipPath: `inset(0 ${(1 - reveal) * 100}% 0 0)`}}
       >
         PEOPLE.
       </DisplayText>
-      <SubjectBreakout progress={breakout} style={{left: 980, top: 86, zIndex: 28}} />
-      <TechnicalLabel style={{left: 111, bottom: 92}}>ONE CUTOUT / ONE HUMAN MOMENT</TechnicalLabel>
-      <SceneChrome index="01" title="They don’t skip people." detail="Subject breakout / Human-first" />
-    </SpatialStage>
+
+      <MediaPlane
+        asset={{...ugcAssets.humanReveal, trimBeforeInFrames: 108}}
+        visual="face"
+        width={460}
+        height={610}
+        mediaScale={1.68}
+        style={{
+          left: ease(frame, [8, 38], [1110, 935]),
+          top: ease(frame, [8, 38], [248, 310]),
+          zIndex: 24,
+          clipPath: `ellipse(${ease(frame, [8, 38], [12, 52])}% ${ease(frame, [8, 38], [8, 48])}% at 50% 50%)`,
+          border: 0,
+          borderRadius: 0,
+          boxShadow: "0 34px 110px rgba(0,0,0,.7)",
+        }}
+      />
+      <AttentionPulse progress={pulse} x={1195} y={490} size={88} />
+      <Rule style={{left: 96, top: 158, width: ease(frame, [0, 34], [0, 680])}} />
+      <Eyebrow accent style={{left: 96, top: 104}}>THE FIRST 1.5 SECONDS MATTER</Eyebrow>
+      <Eyebrow style={{left: 98, bottom: 64}}>REAL FACE / REAL FEELING / ZERO POLISH THEATRE</Eyebrow>
+      <CinematicFinish />
+    </AbsoluteFill>
   );
 };

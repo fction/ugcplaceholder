@@ -1,33 +1,44 @@
-import {useCurrentFrame} from "remotion";
+import {AbsoluteFill, useCurrentFrame} from "remotion";
 import {MediaPlane} from "../../../components/MediaPlane";
-import {GridBackdrop, SceneChrome, TechnicalLabel, SpatialStage} from "../../../components/SpatialStage";
+import {CinematicFinish, Eyebrow, ProgressRail, Rule, SignalField} from "../../../components/PremiumKit";
 import {DisplayText} from "../../../components/Typography";
 import {ease, smooth} from "../../../lib/motion";
-import {ugcAssets} from "../ugc-assets";
 import {COLORS} from "../../../styles/theme";
+import {displayFont} from "../../../styles/fonts";
+import {ugcAssets} from "../ugc-assets";
+
+const beats = ["OPEN LOOP", "HUMAN TENSION", "PAYOFF"] as const;
 
 export const StayScene = () => {
   const frame = useCurrentFrame();
-  const split = ease(frame, [34, 74], [0, 1]);
-  const storyPhase = frame < 45 ? "QUESTION" : frame < 90 ? "ANSWER" : frame < 120 ? "REALIZATION" : "LAUGH";
-  const freezePulse = frame >= 92 && frame <= 98 ? 1.035 : 1;
+  const split = ease(frame, [24, 56], [0, 1]);
+  const depth = ease(frame, [94, 134], [0, 1]);
+  const beatIndex = frame < 42 ? 0 : frame < 88 ? 1 : 2;
 
   return (
-    <SpatialStage cameraZ={ease(frame, [0, 30, 149], [180, 40, -80])} cameraX={ease(frame, [0, 149], [0, 60])} yaw={ease(frame, [0, 149], [0, 2.5])}>
-      <GridBackdrop opacity={0.1} />
-      {[2, 1].map((echo) => (
+    <AbsoluteFill style={{background: COLORS.black, overflow: "hidden", perspective: 1500}}>
+      <SignalField intensity={0.64} />
+      <DisplayText
+        color="rgba(242,242,242,.075)"
+        style={{left: 84, top: 100, fontSize: 520, letterSpacing: -18, zIndex: 1, transform: `translateX(${-depth * 130}px)`}}
+      >
+        STAY
+      </DisplayText>
+
+      {[3, 2, 1].map((echo) => (
         <MediaPlane
           key={echo}
-          asset={ugcAssets.pastFuture}
+          asset={echo === 1 ? ugcAssets.handbag : echo === 2 ? ugcAssets.coastalLifestyle : ugcAssets.cryingHook}
           visual="story"
           active={false}
           width={450}
           height={800}
           style={{
-            left: 735 - echo * 38,
-            top: 142 + echo * 18,
-            opacity: ease(frame, [76, 112], [0, 0.18 / echo]),
-            transform: `translateZ(${-160 - echo * 130}px)`,
+            left: 832 + echo * 58 * depth,
+            top: 142 + echo * 16 * depth,
+            opacity: depth * (0.22 / echo),
+            transform: `translateZ(${-echo * 170}px) rotateY(${-echo * 2.5}deg)`,
+            zIndex: 3,
           }}
         />
       ))}
@@ -35,53 +46,56 @@ export const StayScene = () => {
       <MediaPlane
         asset={ugcAssets.pastFuture}
         visual="story"
-        width={ease(frame, [34, 74], [520, 430])}
-        height={820}
+        width={ease(frame, [24, 56], [610, 510])}
+        height={930}
+        mediaScale={1.32}
         style={{
-          left: ease(frame, [34, 74], [700, 264]),
-          top: 130,
-          zIndex: 18,
-          rotate: `${-split * 7}deg`,
-          scale: freezePulse,
-          transform: `translateZ(${90 + split * 45}px) rotateY(${split * 12}deg)`,
-        }}
-      />
-      <MediaPlane
-        asset={ugcAssets.pastFuture}
-        visual="story"
-        width={430}
-        height={820}
-        accent={COLORS.cyan}
-        style={{
-          left: 1224,
-          top: 130,
-          zIndex: 18,
-          opacity: split,
-          rotate: `${split * 7}deg`,
-          transform: `translateZ(${90 + split * 45}px) rotateY(${-split * 12}deg)`,
-        }}
-      />
-
-      <DisplayText
-        style={{
-          left: 690,
-          top: 282,
-          width: 560,
-          textAlign: "center",
-          fontSize: 126,
-          color: COLORS.green,
-          zIndex: 8,
-          opacity: smooth(frame, [18, 42], [0, 1]),
-          transform: "translateZ(-30px)",
+          left: ease(frame, [24, 56], [655, 250]),
+          top: 78,
+          zIndex: 15,
+          borderRadius: 18,
+          transform: `translateZ(${120 - depth * 90}px) rotateY(${split * 5}deg)`,
         }}
       >
-        GIVE THEM<br />A REASON<br />TO STAY.
-      </DisplayText>
-      <TechnicalLabel style={{left: 866, bottom: 78}} accent>
-        {storyPhase}
-      </TechnicalLabel>
-      <TechnicalLabel style={{left: 110, bottom: 82}}>FREEZE 06F / DEPTH ECHO 02</TechnicalLabel>
-      <SceneChrome index="03" title="Stay" detail="Shared frame / Micro-story" />
-    </SpatialStage>
+        <div style={{position: "absolute", inset: "0 0 auto", height: 165, background: "linear-gradient(#090909 12%, transparent)", zIndex: 4}} />
+      </MediaPlane>
+      <MediaPlane
+        asset={{...ugcAssets.pastFuture, trimBeforeInFrames: 322}}
+        visual="story"
+        width={510}
+        height={930}
+        mediaScale={1.32}
+        style={{
+          left: 1180,
+          top: 78,
+          zIndex: 14,
+          borderRadius: 18,
+          opacity: split,
+          transform: `translateZ(${105 - depth * 110}px) rotateY(${-split * 5}deg)`,
+        }}
+      >
+        <div style={{position: "absolute", inset: "0 0 auto", height: 165, background: "linear-gradient(#090909 12%, transparent)", zIndex: 4}} />
+      </MediaPlane>
+
+      <div style={{position: "absolute", left: 752, top: 290, width: 420, zIndex: 30, opacity: smooth(frame, [12, 28], [0, 1]) * (1 - depth * 0.45)}}>
+        <DisplayText color={COLORS.green} style={{position: "relative", fontSize: 112, textAlign: "center", letterSpacing: -5}}>
+          GIVE THEM<br />A REASON<br />TO STAY.
+        </DisplayText>
+      </div>
+
+      <div style={{position: "absolute", left: 96, top: 100, zIndex: 32}}>
+        <Eyebrow accent style={{position: "relative"}}>RETENTION IS A STORY</Eyebrow>
+        <Rule style={{position: "relative", width: 300, marginTop: 26}} />
+      </div>
+      <div style={{position: "absolute", left: 96, bottom: 106, zIndex: 32, display: "flex", gap: 30}}>
+        {beats.map((beat, index) => (
+          <div key={beat} style={{fontFamily: displayFont, fontSize: 18, letterSpacing: 3.5, color: index === beatIndex ? COLORS.green : "rgba(242,242,242,.34)"}}>
+            {String(index + 1).padStart(2, "0")} {beat}
+          </div>
+        ))}
+      </div>
+      <ProgressRail frame={frame} duration={135} label="KEEP THEM WATCHING" />
+      <CinematicFinish />
+    </AbsoluteFill>
   );
 };

@@ -1,13 +1,11 @@
 export type UGCAssetRole =
   | "opening-hook"
   | "human-reveal"
-  | "physical-hook"
-  | "first-person-action"
+  | "action"
+  | "product"
   | "micro-story"
   | "lifestyle"
-  | "phone-interaction"
-  | "product-payoff"
-  | "localization";
+  | "phone-interaction";
 
 export type TransitionKind =
   | "portal"
@@ -36,7 +34,6 @@ export type UGCClipSpec = {
   readonly durationInFrames: number;
   readonly focalPoint: readonly [number, number];
   readonly playbackRate?: number;
-  readonly language?: "ES" | "IT" | "PT" | "ID" | "EN";
   readonly transitionIn?: TransitionKind;
   readonly transitionOut?: TransitionKind;
   readonly alphaSequencePattern?: string;
@@ -47,89 +44,105 @@ export const ugcAssets = {
   cryingHook: {
     id: "crying-hook",
     role: "opening-hook",
-    placeholderLabel: "EMOTIONAL CLOSE-UP",
-    trimBeforeInFrames: 42,
-    durationInFrames: 60,
-    focalPoint: [0.52, 0.32],
+    placeholderLabel: "REAL EMOTION",
+    src: "ugc/source/cryg11.mp4",
+    posterSrc: "ugc/posters/cryg11.jpg",
+    trimBeforeInFrames: 66,
+    durationInFrames: 210,
+    focalPoint: [0.5, 0.35],
     transitionOut: "portal",
   },
   humanReveal: {
     id: "human-reveal",
     role: "human-reveal",
-    placeholderLabel: "SUBJECT BREAKOUT",
-    trimBeforeInFrames: 0,
-    durationInFrames: 60,
-    focalPoint: [0.5, 0.35],
+    placeholderLabel: "HUMAN REVEAL",
+    src: "ugc/source/cryg11.mp4",
+    posterSrc: "ugc/posters/cryg11.jpg",
+    trimBeforeInFrames: 90,
+    durationInFrames: 180,
+    focalPoint: [0.5, 0.34],
     transitionIn: "portal",
     transitionOut: "subject-breakout",
     alphaSequencePattern: "masks/human-reveal/frame-{frame}.webp",
   },
-  stadiumRun: {
-    id: "stadium-run",
-    role: "first-person-action",
-    placeholderLabel: "STADIUM RUN",
-    trimBeforeInFrames: 18,
-    durationInFrames: 30,
-    focalPoint: [0.5, 0.48],
+  stadium: {
+    id: "stadium",
+    role: "action",
+    placeholderLabel: "LIVE ENERGY",
+    src: "ugc/source/montrun1.mp4",
+    posterSrc: "ugc/posters/montrun1.jpg",
+    trimBeforeInFrames: 8,
+    durationInFrames: 195,
+    focalPoint: [0.5, 0.38],
   },
-  ballImpact: {
-    id: "ball-impact",
-    role: "physical-hook",
-    placeholderLabel: "BALL TO CAMERA",
-    trimBeforeInFrames: 0,
-    durationInFrames: 15,
-    focalPoint: [0.5, 0.5],
+  handbag: {
+    id: "handbag",
+    role: "product",
+    placeholderLabel: "PRODUCT DETAIL",
+    src: "ugc/source/hermshop4.mp4",
+    posterSrc: "ugc/posters/hermshop4.jpg",
+    trimBeforeInFrames: 12,
+    durationInFrames: 480,
+    focalPoint: [0.5, 0.44],
     transitionOut: "object-wipe",
   },
-  handWipe: {
-    id: "hand-wipe",
-    role: "physical-hook",
-    placeholderLabel: "HAND / FOREGROUND WIPE",
-    trimBeforeInFrames: 0,
-    durationInFrames: 30,
-    focalPoint: [0.5, 0.5],
-    transitionIn: "object-wipe",
+  nightLifestyle: {
+    id: "night-lifestyle",
+    role: "lifestyle",
+    placeholderLabel: "NIGHT LIFESTYLE",
+    src: "ugc/source/qwe44.mp4",
+    posterSrc: "ugc/posters/qwe44.jpg",
+    trimBeforeInFrames: 10,
+    durationInFrames: 480,
+    focalPoint: [0.5, 0.36],
   },
   pastFuture: {
     id: "past-future",
     role: "micro-story",
-    placeholderLabel: "PAST / FUTURE",
-    trimBeforeInFrames: 60,
-    durationInFrames: 90,
-    focalPoint: [0.5, 0.38],
+    placeholderLabel: "STORY ARC",
+    src: "ugc/source/pasfut2.mp4",
+    posterSrc: "ugc/posters/pasfut2.jpg",
+    trimBeforeInFrames: 52,
+    durationInFrames: 540,
+    focalPoint: [0.5, 0.4],
     transitionIn: "shared-frame",
+    transitionOut: "shared-frame",
   },
-  notificationTap: {
-    id: "notification-tap",
+  phoneDemo: {
+    id: "phone-demo",
     role: "phone-interaction",
-    placeholderLabel: "NOTIFICATION TAP",
-    trimBeforeInFrames: 24,
-    durationInFrames: 90,
-    focalPoint: [0.5, 0.5],
+    placeholderLabel: "PHONE DEMO",
+    src: "ugc/source/guid3.mp4",
+    posterSrc: "ugc/posters/guid3.jpg",
+    trimBeforeInFrames: 64,
+    durationInFrames: 360,
+    focalPoint: [0.5, 0.48],
     transitionOut: "phone-morph",
     phoneTrack: [
-      {frame: 0, x: 1190, y: 150, width: 410, height: 780, rotate: -8},
-      {frame: 60, x: 910, y: 100, width: 620, height: 880, rotate: 0},
+      {frame: 0, x: 1230, y: 120, width: 410, height: 810, rotate: -6},
+      {frame: 84, x: 770, y: 54, width: 1030, height: 970, rotate: 0},
     ],
   },
-  lifestylePayoff: {
-    id: "lifestyle-payoff",
-    role: "product-payoff",
-    placeholderLabel: "PRODUCT PAYOFF",
+  coastalLifestyle: {
+    id: "coastal-lifestyle",
+    role: "lifestyle",
+    placeholderLabel: "LIFESTYLE PROOF",
+    src: "ugc/source/matuch3.mp4",
+    posterSrc: "ugc/posters/matuch3.jpg",
     trimBeforeInFrames: 0,
-    durationInFrames: 45,
-    focalPoint: [0.5, 0.42],
+    durationInFrames: 450,
+    focalPoint: [0.5, 0.38],
     transitionIn: "phone-morph",
-  },
-  localizationMaster: {
-    id: "localization-master",
-    role: "localization",
-    placeholderLabel: "MASTER CREATIVE",
-    trimBeforeInFrames: 0,
-    durationInFrames: 105,
-    focalPoint: [0.5, 0.42],
     transitionOut: "depth-stack",
   },
 } as const satisfies Record<string, UGCClipSpec>;
 
-export const LOCALIZED_LANGUAGES = ["ES", "IT", "PT", "ID", "EN"] as const;
+export const SHOWREEL_ASSETS = [
+  ugcAssets.cryingHook,
+  ugcAssets.stadium,
+  ugcAssets.handbag,
+  ugcAssets.pastFuture,
+  ugcAssets.phoneDemo,
+  ugcAssets.coastalLifestyle,
+  ugcAssets.nightLifestyle,
+] as const;

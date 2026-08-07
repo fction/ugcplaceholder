@@ -1,88 +1,62 @@
-import {AbsoluteFill, useCurrentFrame} from "remotion";
+import {AbsoluteFill, Freeze, useCurrentFrame} from "remotion";
 import {MediaPlane} from "../../../components/MediaPlane";
+import {BrandLockup, CinematicFinish, DataTicks, Eyebrow, SignalField} from "../../../components/PremiumKit";
 import {TunnelOutro3D} from "../../../components/TunnelOutro3D";
-import {SceneChrome, TechnicalLabel, Wordmark} from "../../../components/SpatialStage";
 import {DisplayText} from "../../../components/Typography";
 import {ease, smooth} from "../../../lib/motion";
-import {ugcAssets} from "../ugc-assets";
 import {COLORS} from "../../../styles/theme";
+import {ugcAssets} from "../ugc-assets";
 
 export const OutroScene = () => {
   const frame = useCurrentFrame();
-  const trustOpacity = smooth(frame, [0, 6, 22, 30], [0, 1, 1, 0]);
-  const sellOpacity = smooth(frame, [25, 34, 50, 60], [0, 1, 1, 0]);
-  const logoOpacity = smooth(frame, [54, 63, 73, 79], [0, 1, 1, 0]);
+  const trust = smooth(frame, [0, 5, 21, 29], [0, 1, 1, 0]);
+  const sell = smooth(frame, [25, 33, 50, 58], [0, 1, 1, 0]);
+  const logo = smooth(frame, [52, 60, 70, 77], [0, 1, 1, 0]);
   const portal = ease(frame, [72, 89], [0, 1]);
 
   return (
-    <AbsoluteFill style={{backgroundColor: COLORS.black, overflow: "hidden"}}>
+    <AbsoluteFill style={{background: COLORS.black, overflow: "hidden"}}>
       <TunnelOutro3D />
-      <DisplayText
-        style={{
-          left: 430,
-          top: 276,
-          width: 1060,
-          textAlign: "center",
-          fontSize: 180,
-          opacity: trustOpacity,
-          zIndex: 20,
-          scale: ease(frame, [0, 30], [0.9, 1.05]),
-        }}
-      >
+      <AbsoluteFill style={{background: "radial-gradient(circle at center, transparent 0 24%, rgba(0,0,0,.4) 68%, rgba(0,0,0,.86))", zIndex: 8}} />
+      <DisplayText style={{left: 342, top: 270, width: 1236, textAlign: "center", fontSize: 176, zIndex: 20, opacity: trust, scale: ease(frame, [0, 29], [0.94, 1.035])}}>
         RAW ENOUGH<br />TO TRUST.
       </DisplayText>
-      <DisplayText
-        color={COLORS.green}
-        style={{
-          left: 406,
-          top: 276,
-          width: 1108,
-          textAlign: "center",
-          fontSize: 180,
-          opacity: sellOpacity,
-          zIndex: 21,
-          scale: ease(frame, [25, 60], [0.9, 1.04]),
-        }}
-      >
+      <DisplayText color={COLORS.green} style={{left: 330, top: 270, width: 1260, textAlign: "center", fontSize: 176, zIndex: 21, opacity: sell, scale: ease(frame, [25, 58], [0.94, 1.035])}}>
         SHARP ENOUGH<br />TO SELL.
       </DisplayText>
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 410,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 16,
-          opacity: logoOpacity,
-          zIndex: 22,
-        }}
-      >
-        <Wordmark style={{fontSize: 96}} />
-        <TechnicalLabel style={{position: "relative", left: 0, bottom: 0}} accent>
-          UGC / 2026
-        </TechnicalLabel>
-      </div>
+      <BrandLockup style={{left: 690, top: 425, zIndex: 24, opacity: logo}} markSize={118} />
+      <Eyebrow accent style={{left: 842, top: 570, zIndex: 24, opacity: logo}}>UGC / PERFORMANCE / 2026</Eyebrow>
 
-      <div
-        style={{
-          position: "absolute",
-          left: ease(frame, [72, 89], [1260, 1314]),
-          top: ease(frame, [72, 89], [472, 98]),
-          width: ease(frame, [72, 89], [20, 290]),
-          height: ease(frame, [72, 89], [20, 872]),
-          borderRadius: ease(frame, [72, 89], [999, 24]),
-          boxShadow: `0 0 0 ${ease(frame, [72, 89], [2, 14])}px ${COLORS.green}`,
-          overflow: "hidden",
-          zIndex: 30,
-          opacity: portal,
-        }}
-      >
-        <MediaPlane asset={ugcAssets.cryingHook} visual="face" width={290} height={872} style={{left: 0, top: 0, border: 0, borderRadius: 0}} />
-      </div>
-      <SceneChrome index="06" title="Outro" detail="Three.js tunnel / Loop portal" />
+      <AbsoluteFill style={{zIndex: 30, background: COLORS.black, opacity: smooth(frame, [73, 86], [0, 1])}} />
+      <AbsoluteFill style={{zIndex: 31, opacity: portal}}>
+        <Freeze frame={0}>
+          <SignalField intensity={0.62} />
+        </Freeze>
+      </AbsoluteFill>
+      <Freeze frame={0}>
+        <MediaPlane
+          asset={ugcAssets.cryingHook}
+          visual="face"
+          width={ease(frame, [72, 89], [28, 280])}
+          height={ease(frame, [72, 89], [28, 1080])}
+          mediaScale={1.52}
+          style={{
+            left: ease(frame, [72, 89], [946, 1320]),
+            top: ease(frame, [72, 89], [526, 0]),
+            zIndex: 34,
+            borderRadius: ease(frame, [72, 89], [999, 0]),
+            border: 0,
+            boxShadow: `0 0 ${ease(frame, [72, 82, 89], [20, 80, 0])}px ${COLORS.green}55`,
+            opacity: portal,
+          }}
+        >
+          <div style={{position: "absolute", inset: "0 0 auto", height: 135, background: "linear-gradient(#080808 18%, transparent)", zIndex: 3}} />
+        </MediaPlane>
+      </Freeze>
+      <Eyebrow accent style={{left: 96, bottom: 65, zIndex: 36, opacity: portal}}>HUMANS BREAK THE PATTERN</Eyebrow>
+      <Freeze frame={0}><DataTicks opacity={1} /></Freeze>
+      <AbsoluteFill style={{zIndex: 90, opacity: 1 - portal}}><CinematicFinish /></AbsoluteFill>
+      <AbsoluteFill style={{zIndex: 90, opacity: portal}}><Freeze frame={0}><CinematicFinish /></Freeze></AbsoluteFill>
     </AbsoluteFill>
   );
 };

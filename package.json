@@ -2,9 +2,10 @@
   "name": "ugc-showreel-animatic",
   "version": "1.0.0",
   "private": true,
-  "description": "STOP / STAY / CLICK — a 24-second UGC showreel animatic built with Remotion.",
+  "description": "BOTTOMTXT STOP / STAY / CLICK — a 24-second production UGC showreel built with Remotion.",
   "scripts": {
-    "audio:generate": "node scripts/generate-review-audio.mjs",
+    "audio:generate": "node scripts/generate-review-audio.mjs && node scripts/generate-sound-design.mjs",
+    "sound:generate": "node scripts/generate-sound-design.mjs",
     "studio": "remotion studio --no-open",
     "compositions": "remotion compositions src/index.ts",
     "typecheck": "tsc --noEmit",

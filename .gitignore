@@ -3,3 +3,4 @@ out/
 .cache/
 .DS_Store
 *.log
+public/ugc/source/*.mp4
