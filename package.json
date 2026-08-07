@@ -1,0 +1,37 @@
+{
+  "name": "ugc-showreel-animatic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STOP / STAY / CLICK — a 24-second UGC showreel animatic built with Remotion.",
+  "scripts": {
+    "audio:generate": "node scripts/generate-review-audio.mjs",
+    "studio": "remotion studio --no-open",
+    "compositions": "remotion compositions src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "verify:outputs": "node scripts/verify-outputs.mjs",
+    "render:preview": "remotion render src/index.ts UGCReelMaster out/ugc-reel-preview.mp4 --codec=h264 --crf=24 --scale=0.5 --concurrency=2",
+    "render:master": "remotion render src/index.ts UGCReelMaster out/ugc-reel-master.mp4 --codec=h264 --audio-codec=aac --crf=18 --concurrency=2",
+    "render:card": "remotion render src/index.ts UGCReelCard out/ugc-reel-card.mp4 --codec=h264 --crf=20 --concurrency=2 --muted",
+    "render:poster": "remotion still src/index.ts UGCReelPoster out/ugc-reel-poster.png --image-format=png && node scripts/convert-poster-to-webp.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.3.0",
+    "@remotion/google-fonts": "4.0.506",
+    "@remotion/media": "4.0.506",
+    "@remotion/three": "4.0.506",
+    "mediabunny": "1.50.8",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "remotion": "4.0.506",
+    "sharp": "^0.35.3",
+    "shebang-command": "^2.0.0",
+    "source-map-support": "^0.5.21",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.506",
+    "@types/react": "^19.1.10",
+    "@types/three": "^0.180.0",
+    "typescript": "^5.9.2"
+  }
+}
